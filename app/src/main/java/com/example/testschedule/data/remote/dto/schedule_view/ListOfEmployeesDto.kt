@@ -6,7 +6,7 @@ data class ListOfEmployeesDto(
     val academicDepartment: List<String>,
     val calendarId: String?, // 4t4b9qurekmm2nnb2tjjdcseq0@group.calendar.google.com
     val degree: String?, // д.ф.-м.н.
-    val fio: String, // Абрамов И. И. (профессор)
+    val fio: String?, // Optional display name in older IIS responses
     val firstName: String, // Игорь
     val id: Int, // 500434
     val lastName: String, // Абрамов
@@ -19,7 +19,11 @@ data class ListOfEmployeesDto(
         ListOfEmployeesModel(
             academicDepartment = this.academicDepartment,
             calendarId = this.calendarId ?: "",
-            fio = this.fio,
+            fio = fio?.takeIf { it.isNotBlank() } ?: listOfNotNull(
+                lastName,
+                firstName,
+                middleName,
+            ).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" "),
             firstName = this.firstName,
             lastName = this.lastName,
             middleName = this.middleName,
